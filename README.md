@@ -27,7 +27,7 @@ The main agent starts with the health check result and a list of files that chan
 
 ## Results
 
-Model: `gemini-3.1-flash-lite`. One run per fault. An app counts as healthy only when its health check passes after the fix. I compared every cause and fix with the right answer by hand.
+Model: `gemini-3.1-flash-lite`. One run per fault. An app counts as healthy only when its health check passes after the fix. Causes and fixes were also compared one by one with the right answers, with help from an AI assistant.
 
 | | 10 faults used while building | 10 new faults |
 |---|---|---|
