@@ -1,0 +1,16 @@
+{
+  "incident_01": {
+    "fixed": true,
+    "seconds": 329,
+    "input_tokens": 12225,
+    "output_tokens": 1279,
+    "final_answer": "CAUSE: An outdated gateway API key (\"old_key_999\") was set in config.json.\nPROOF: Comparison between config.json and gateway.py revealed a mismatch; the fix-tester confirmed the payment gateway rejects \"old_key_999\" and accepts \"test_key_123\".\nFIX: Update config.json to set \"gateway_key\" to \"test_key_123\"."
+  },
+  "incident_02": {
+    "fixed": true,
+    "seconds": 2428,
+    "input_tokens": 1097784,
+    "output_tokens": 7261,
+    "final_answer": "CAUSE: The `gateway_timeout_ms` setting in `config.json` was updated to 50ms.\nPROOF: The application logs confirm the first failure occurred at 2026-12-28 20:55:57, exactly when `config.json` was updated with the 50ms timeout, which is insufficient for the gateway's 300ms internal response requirement.\nFIX: Reverted the timeout setting in `config.json` to 500ms."
+  }
+}

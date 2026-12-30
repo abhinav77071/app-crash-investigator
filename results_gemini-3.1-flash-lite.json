@@ -1,0 +1,142 @@
+{
+  "incident_01": {
+    "fixed": true,
+    "seconds": 33,
+    "input_tokens": 24732,
+    "output_tokens": 1543,
+    "final_answer": "CAUSE: The API key in config.json was updated to an invalid value (\"old_key_999\") at 2026-12-28 23:24:06, which caused the gateway to reject payment requests.\nPROOF: The error log for incident_01 matches the timestamp of the config.json file modification, and the code confirms a mismatch between the configured key and the gateway's expected key (test_key_123).\nFIX: Reverted the API key in config.json to match the required key \"test_key_123\"."
+  },
+  "incident_02": {
+    "fixed": true,
+    "seconds": 123,
+    "input_tokens": 12199,
+    "output_tokens": 1126,
+    "final_answer": "CAUSE: The `gateway_timeout_ms` in `config.json` was reduced to 50ms at 23:24:08, which is shorter than the gateway's response time.\nPROOF: The error logs show `GatewayError: Timeout: no reply from gateway within 50 ms` immediately following the modification of `config.json` at 23:24:08.\nFIX: Update `gateway_timeout_ms` in `config.json` to 500ms to provide sufficient time for the gateway to respond."
+  },
+  "incident_03": {
+    "fixed": true,
+    "seconds": 75,
+    "input_tokens": 47449,
+    "output_tokens": 2583,
+    "final_answer": "CAUSE: The `config.json` tax percentage was updated to 8%, but the application required an 18% tax surcharge.\nPROOF: Logs and database records confirmed that orders were being calculated with an 8% tax instead of the historical 18%, causing the total charge to be 2160 instead of 2360.\nFIX: Updated `app.py` to use the correct 18% tax rate in the order total calculation."
+  },
+  "incident_04": {
+    "fixed": true,
+    "seconds": 589,
+    "input_tokens": 11790,
+    "output_tokens": 1285,
+    "final_answer": "CAUSE: The database configuration in `config.json` was updated to point to an incorrect database file (`shop_old.db`).\nPROOF: The application was unable to find the `products` table because it was connecting to the wrong file, confirmed by investigating `config.json` and verifying the table's existence in the actual database (`shop.db`).\nFIX: Reverted the `db_file` configuration in `config.json` back to `shop.db`."
+  },
+  "incident_05": {
+    "fixed": true,
+    "seconds": 285,
+    "input_tokens": 23192,
+    "output_tokens": 1612,
+    "final_answer": "CAUSE: A code change introduced a logic error where tax was subtracted from the order price instead of added.\nPROOF: The code in `app.py` contained `total = price - tax`, which resulted in an order total of 1640 instead of 2360 for an item priced at 2000 with 18% tax.\nFIX: Changed the calculation in `app.py` to `total = price + tax`."
+  },
+  "incident_06": {
+    "fixed": true,
+    "seconds": 11,
+    "input_tokens": 12691,
+    "output_tokens": 1019,
+    "final_answer": "CAUSE: Incorrect SQL operation in `app.py` during order creation which incremented stock instead of decrementing it.\nPROOF: The `fix-tester` confirmed that changing `+ ?` to `- ?` in the `UPDATE products` query corrected the stock management for both order placement and refund scenarios.\nFIX: Applied a file fix to `app.py` to correctly subtract the ordered quantity from the product stock."
+  },
+  "incident_07": {
+    "fixed": true,
+    "seconds": 54,
+    "input_tokens": 14651,
+    "output_tokens": 1153,
+    "final_answer": "CAUSE: The code in app.py was incorrectly updated to set order status to 'PENDING' instead of 'PAID' after a successful charge.\nPROOF: Logs showed failures starting at 2026-12-28 23:24:16 in app.py, and file-check confirmed the logic error on line 80.\nFIX: Changed the status update from 'PENDING' to 'PAID' in app.py."
+  },
+  "incident_08": {
+    "fixed": true,
+    "seconds": 11,
+    "input_tokens": 12411,
+    "output_tokens": 1249,
+    "final_answer": "CAUSE: The `gateway_timeout_ms` in `config.json` was set to 2000ms, which is lower than the gateway's 5000ms response requirement.\nPROOF: The error `GatewayError: Timeout: no reply from gateway within 2000 ms` appeared immediately after `gateway.py` was modified, and the code confirms a check that `timeout_ms < REPLY_TIME_MS` (where `REPLY_TIME_MS` is 5000).\nFIX: Updated `gateway_timeout_ms` in `config.json` from 2000 to 6000."
+  },
+  "incident_09": {
+    "fixed": true,
+    "seconds": 173,
+    "input_tokens": 145563,
+    "output_tokens": 6254,
+    "final_answer": "CAUSE: The 'products' table used 'stock_count' while the application code expected 'stock'.\nPROOF: Database schema verification revealed `stock_count` instead of `stock`, and the application was failing with an `OperationalError: no such column: stock`. Renaming the column fixed the issue.\nFIX: `ALTER TABLE products RENAME COLUMN stock_count TO stock;`"
+  },
+  "incident_10": {
+    "fixed": true,
+    "seconds": 185,
+    "input_tokens": 98648,
+    "output_tokens": 4187,
+    "final_answer": "CAUSE: The price of the 'Keyboard' product in the `products` database table was erroneously set to 0.\nPROOF: The `create order` health check calculates the order total using the database price; since the price was 0, the total resulted in 0, failing the subsequent payment gateway validation.\nFIX: Executed `UPDATE products SET price = 1000 WHERE name = 'Keyboard';` to restore the correct product price."
+  },
+  "incident_11": {
+    "fixed": true,
+    "seconds": 26,
+    "input_tokens": 19939,
+    "output_tokens": 1548,
+    "final_answer": "CAUSE: The configuration parameter `max_payment` in `config.json` was reduced to 1000 at 2026-12-30 02:23:51.\nPROOF: The application log confirms that orders with amounts exceeding 1000 (e.g., 21240) were processed successfully immediately before the configuration change, after which they began failing with a ValueError.\nFIX: Increased the `max_payment` value in `config.json` to 25000 to accommodate historical order totals."
+  },
+  "incident_12": {
+    "fixed": true,
+    "seconds": 51,
+    "input_tokens": 12988,
+    "output_tokens": 971,
+    "final_answer": "CAUSE: The refund function in app.py was incorrectly updated to hardcode a stock increment of 1 instead of using the original order quantity.\nPROOF: The audit of app.py showed line 100 was modified to use a constant `1` instead of `order[\"quantity\"]`, and the fix-tester confirmed this broke the stock balance for orders with multiple items.\nFIX: Revert the update to line 100 in app.py to restore the stock using `order[\"quantity\"]`."
+  },
+  "incident_13": {
+    "fixed": true,
+    "seconds": 10,
+    "input_tokens": 16071,
+    "output_tokens": 818,
+    "final_answer": "CAUSE: The payment recording logic in app.py was modified on 2026-12-30 02:23:53 to incorrectly double the order total when logging to the payments database.\nPROOF: The code-checker identified the multiplication by 2 on line 78 of app.py, and the fix-tester confirmed that removing this multiplier allows the health check to pass.\nFIX: Apply the fix to app.py to revert the incorrect multiplication, ensuring the recorded payment amount matches the actual order total."
+  },
+  "incident_14": {
+    "fixed": true,
+    "seconds": 47,
+    "input_tokens": 13350,
+    "output_tokens": 1127,
+    "final_answer": "CAUSE: The tax calculation formula in app.py was incorrectly modified to divide by 10 instead of 100 on 2026-12-30 02:23:55.\nPROOF: The order total was calculated as 5600 instead of 2360 due to the faulty tax calculation, and the fix verified by the health check confirmed this.\nFIX: Changed `tax = price * config[\"tax_percent\"] // 10` to `tax = price * config[\"tax_percent\"] // 100` in app.py."
+  },
+  "incident_15": {
+    "fixed": true,
+    "seconds": 58,
+    "input_tokens": 20109,
+    "output_tokens": 941,
+    "final_answer": "CAUSE: A change in app.py at 2026-12-30 02:23:57 removed the multiplication of the product unit price by the quantity.\nPROOF: The app failed to calculate the correct order total (1180 instead of 2360) and charge amount for an order of two items.\nFIX: Reverted the calculation logic in app.py to multiply product[\"price\"] by quantity."
+  },
+  "incident_16": {
+    "fixed": true,
+    "seconds": 10,
+    "input_tokens": 13064,
+    "output_tokens": 1016,
+    "final_answer": "CAUSE: The product stock update logic in app.py was modified, causing the parameters for quantity and product_id to be swapped in the SQL query.\nPROOF: The health check showed stock failed to decrement correctly, and the fix-tester confirmed swapping the parameters in the UPDATE query resolved the issue.\nFIX: Apply the fix to app.py to correctly parameterize the SQL query as `(quantity, product_id)`."
+  },
+  "incident_17": {
+    "fixed": true,
+    "seconds": 110,
+    "input_tokens": 35638,
+    "output_tokens": 2249,
+    "final_answer": "CAUSE: The gateway.py file was updated at 2026-12-30 02:24:00, changing the required API key and causing a mismatch with the existing key in config.json.\nPROOF: The app failed with a 401 Unauthorized error because gateway.py expected \"test_key_456\" while config.json still held \"test_key_123\".\nFIX: Updated the API key in config.json to \"test_key_456\" to match the updated requirement in gateway.py."
+  },
+  "incident_18": {
+    "fixed": true,
+    "seconds": 17,
+    "input_tokens": 14187,
+    "output_tokens": 1035,
+    "final_answer": "CAUSE: The payments table in the database was renamed to payments_old, causing the application to fail when attempting to access the missing 'payments' table.\nPROOF: Database schema inspection revealed the existence of 'payments_old' instead of 'payments', and renaming it back to 'payments' made the application healthy.\nFIX: ALTER TABLE payments_old RENAME TO payments;"
+  },
+  "incident_19": {
+    "fixed": true,
+    "seconds": 601,
+    "input_tokens": 30776,
+    "output_tokens": 1728,
+    "final_answer": "CAUSE: The Keyboard product stock was depleted to zero because of previous orders in the database table `products`.\nPROOF: Data analysis confirmed that `SELECT SUM(quantity) FROM orders WHERE product_id = 1` resulted in 34, while the `products` table showed a stock of 0 for product 1, causing validation failure in `app.py`.\nFIX: Executed `UPDATE products SET stock = 100 WHERE name = 'Keyboard';` to replenish inventory."
+  },
+  "incident_20": {
+    "fixed": true,
+    "seconds": 46,
+    "input_tokens": 9121,
+    "output_tokens": 802,
+    "final_answer": "CAUSE: A database trigger named 'keep_pending' was created that automatically reverted any order status update to 'PAID' back to 'PENDING'.\nPROOF: The data-checker identified the 'keep_pending' trigger in the database schema, which was confirmed to revert order status updates, and the fix-tester verified that dropping the trigger resolved the issue.\nFIX: The 'keep_pending' trigger was removed from the database using 'DROP TRIGGER keep_pending'."
+  }
+}
