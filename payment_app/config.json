@@ -1,0 +1,7 @@
+{
+  "db_file": "shop.db",
+  "gateway_key": "test_key_123",
+  "gateway_timeout_ms": 2000,
+  "tax_percent": 18,
+  "max_payment": 100000
+}
